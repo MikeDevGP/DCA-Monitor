@@ -1,0 +1,17 @@
+name: Liquidity score
+on:
+  schedule: [{cron: '30 23 * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 liquidity.py
+      - run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add liquidity.json
+          git diff --cached --quiet || git commit -m update
+          git push
