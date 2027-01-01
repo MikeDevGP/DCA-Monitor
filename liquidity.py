@@ -7,10 +7,14 @@ def treasury():
     y2,y10={},{}
     for y in range(2002,TODAY.year+1):
         u=f'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}&page&_format=csv'
-        for r in csv.DictReader(io.StringIO(get(u).decode('utf-8-sig'))):
-            d=dt.datetime.strptime(r['Date'],'%m/%d/%Y').date()
-            if r.get('2 Yr'): y2[d]=float(r['2 Yr'])
-            if r.get('10 Yr'): y10[d]=float(r['10 Yr'])
+        try:
+            for r in csv.DictReader(io.StringIO(get(u).decode('utf-8-sig'))):
+                d=dt.datetime.strptime(r['Date'],'%m/%d/%Y').date()
+                if r.get('2 Yr'): y2[d]=float(r['2 Yr'])
+                if r.get('10 Yr'): y10[d]=float(r['10 Yr'])
+        except Exception as e:  # a new year has no data until its first trading day
+            if y<TODAY.year: raise
+            print(f'No Treasury data for {y} yet: {e!r}')
     return y2,y10
 
 def fed_rate():
